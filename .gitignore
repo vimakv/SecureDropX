@@ -1,8 +1,6 @@
-__pycache__/
-*.pyc
-.venv/
+server_storage/
+logs/
 keys/
-logs/activity.log
-downloaded_sample.enc
 encrypted/
 decrypted/
+downloaded_sample.enc
