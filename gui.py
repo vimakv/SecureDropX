@@ -44,7 +44,7 @@ app = ctk.CTk()
 
 app.title("SecureDropX")
 
-app.geometry("800x600")
+app.geometry("850x650")
 
 app.resizable(False, False)
 
@@ -57,7 +57,7 @@ selected_file = ""
 
 
 # ==========================================
-# SAVE LOGS TO FILE
+# SAVE LOGS
 # ==========================================
 
 def save_log(message):
@@ -109,7 +109,9 @@ def choose_file():
 
         add_status(f"[+] File selected: {filename}")
 
-        add_status(f"[+] File size: {file_size} bytes")
+        add_status(
+            f"[+] File size: {file_size} bytes"
+        )
 
 
 # ==========================================
@@ -135,41 +137,69 @@ def encrypt_and_upload():
 
         encrypted_path = "encrypted/sample.enc"
 
-        # Encrypt file
+        # Encrypt selected file
         encrypt_file(
             selected_file,
             encrypted_path
         )
 
-        add_status("[+] File encrypted successfully")
+        add_status(
+            "[+] File encrypted successfully"
+        )
 
         # Generate HMAC
-        original_hmac = generate_hmac(encrypted_path)
+        original_hmac = generate_hmac(
+            encrypted_path
+        )
 
         add_status(
             f"[+] HMAC Generated: {original_hmac[:25]}..."
         )
 
-        # Save original HMAC
-        with open("logs/original_hmac.txt", "w") as hmac_file:
+        # Save HMAC
+        with open(
+            "logs/original_hmac.txt",
+            "w"
+        ) as hmac_file:
 
             hmac_file.write(original_hmac)
 
-        add_status("[+] Original HMAC saved")
+        add_status(
+            "[+] Original HMAC saved"
+        )
 
         # Upload encrypted file
-        upload_file(encrypted_path)
-
-        add_status("[+] File uploaded to secure server")
-
-        messagebox.showinfo(
-            "Upload Complete",
-            "Encrypted file uploaded successfully"
+        upload_status = upload_file(
+            encrypted_path
         )
+
+        if upload_status:
+
+            add_status(
+                "[+] File uploaded to secure server"
+            )
+
+            messagebox.showinfo(
+                "Upload Complete",
+                "Encrypted file uploaded successfully"
+            )
+
+        else:
+
+            add_status(
+                "[-] Upload failed"
+            )
+
+            messagebox.showerror(
+                "Upload Failed",
+                "Could not upload file"
+            )
 
     except Exception as error:
 
-        add_status(f"[-] Error: {str(error)}")
+        add_status(
+            f"[-] Error: {str(error)}"
+        )
 
         messagebox.showerror(
             "Error",
@@ -183,21 +213,38 @@ def encrypt_and_upload():
 
 def download_and_decrypt():
 
+    global selected_file
+
     try:
 
         # Download encrypted file
-        download_file("sample.enc")
+        downloaded_path = download_file(
+            "sample.enc"
+        )
 
-        add_status("[+] File downloaded successfully")
+        if not downloaded_path:
 
-        downloaded_path = "downloaded_sample.enc"
+            add_status(
+                "[-] Download failed"
+            )
+
+            return
+
+        add_status(
+            "[+] File downloaded successfully"
+        )
 
         # Load original HMAC
-        with open("logs/original_hmac.txt", "r") as hmac_file:
+        with open(
+            "logs/original_hmac.txt",
+            "r"
+        ) as hmac_file:
 
             original_hmac = hmac_file.read()
 
-        add_status("[+] Original HMAC loaded")
+        add_status(
+            "[+] Original HMAC loaded"
+        )
 
         # Verify integrity
         integrity_status = verify_hmac(
@@ -207,11 +254,15 @@ def download_and_decrypt():
 
         if integrity_status:
 
-            add_status("[+] File integrity verified")
+            add_status(
+                "[+] File integrity verified"
+            )
 
         else:
 
-            add_status("[-] Integrity verification failed")
+            add_status(
+                "[-] Integrity verification failed"
+            )
 
             messagebox.showwarning(
                 "Integrity Failed",
@@ -220,15 +271,24 @@ def download_and_decrypt():
 
             return
 
-        # Decrypt downloaded file
-        decrypted_path = "decrypted/final_output.txt"
+        # Keep original filename
+        original_name = os.path.basename(
+            selected_file
+        )
 
+        decrypted_path = (
+            f"decrypted/{original_name}"
+        )
+
+        # Decrypt file
         decrypt_file(
             downloaded_path,
             decrypted_path
         )
 
-        add_status("[+] File decrypted successfully")
+        add_status(
+            "[+] File decrypted successfully"
+        )
 
         add_status(
             f"[+] Output saved to: {decrypted_path}"
@@ -241,7 +301,9 @@ def download_and_decrypt():
 
     except Exception as error:
 
-        add_status(f"[-] Error: {str(error)}")
+        add_status(
+            f"[-] Error: {str(error)}"
+        )
 
         messagebox.showerror(
             "Error",
@@ -256,7 +318,7 @@ def download_and_decrypt():
 title = ctk.CTkLabel(
     app,
     text="SecureDropX",
-    font=("Arial", 32, "bold")
+    font=("Arial", 34, "bold")
 )
 
 title.pack(pady=20)
@@ -296,7 +358,7 @@ browse_button = ctk.CTkButton(
     app,
     text="Browse File",
     command=choose_file,
-    width=250,
+    width=260,
     height=45,
     font=("Arial", 14)
 )
@@ -305,14 +367,14 @@ browse_button.pack(pady=10)
 
 
 # ==========================================
-# ENCRYPT & UPLOAD BUTTON
+# ENCRYPT BUTTON
 # ==========================================
 
 upload_button = ctk.CTkButton(
     app,
     text="Encrypt & Upload",
     command=encrypt_and_upload,
-    width=250,
+    width=260,
     height=45,
     font=("Arial", 14)
 )
@@ -321,14 +383,14 @@ upload_button.pack(pady=10)
 
 
 # ==========================================
-# DOWNLOAD & DECRYPT BUTTON
+# DOWNLOAD BUTTON
 # ==========================================
 
 download_button = ctk.CTkButton(
     app,
     text="Download & Decrypt",
     command=download_and_decrypt,
-    width=250,
+    width=260,
     height=45,
     font=("Arial", 14)
 )
@@ -346,7 +408,7 @@ status_title = ctk.CTkLabel(
     font=("Arial", 18, "bold")
 )
 
-status_title.pack(pady=15)
+status_title.pack(pady=20)
 
 
 # ==========================================
@@ -355,8 +417,8 @@ status_title.pack(pady=15)
 
 status_box = ctk.CTkTextbox(
     app,
-    width=700,
-    height=220,
+    width=760,
+    height=260,
     font=("Consolas", 13)
 )
 
@@ -367,11 +429,13 @@ status_box.pack(pady=10)
 # START MESSAGE
 # ==========================================
 
-add_status("[+] SecureDropX initialized successfully")
+add_status(
+    "[+] SecureDropX initialized successfully"
+)
 
 
 # ==========================================
-# START APPLICATION
+# START GUI
 # ==========================================
 
 app.mainloop()
